@@ -56,7 +56,7 @@ class DinotxtSegmentation(BaseSegmentor):
         self.query_idx = torch.Tensor(self.query_idx).to(torch.int64).to(device)
         self.text_template = resolve_text_template(text_template)
 
-        model, tokenizer = dinov3_vitl16_dinotxt_tet1280d20h24l(ckpt_path)
+        model, tokenizer = dinov3_vitl16_dinotxt_tet1280d20h24l(pretrained=True)
         self.dinotxt = model.to(device).half()
         self.tokenizer = tokenizer
 
