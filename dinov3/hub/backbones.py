@@ -138,7 +138,7 @@ def _make_dinov3_vit(
         else:
             url = convert_path_or_url_to_url(weights)
         
-        dinol_16 = ""
+        dinol_16 = os.environ["DINOV3_VITL16_CKPT"]
         state_dict = torch.load(dinol_16, map_location="cpu")
         model.load_state_dict(state_dict, strict=True)
     else:

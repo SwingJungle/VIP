@@ -4,6 +4,7 @@
 # the terms of the DINOv3 License Agreement.
 
 import math
+import os
 from typing import Any, Tuple, Union
 from enum import Enum
 
@@ -68,7 +69,7 @@ def dinov3_vitl16_dinotxt_tet1280d20h24l(
     if pretrained:
         model.visual_model.backbone = vision_backbone
         model.eval()
-        local_path = ""
+        local_path = os.environ["DINOTXT_CKPT"]
         vision_head_and_text_encoder_state_dict = torch.load(local_path)
         model.load_state_dict(vision_head_and_text_encoder_state_dict, strict=False)
     else:
