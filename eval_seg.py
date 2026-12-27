@@ -1,3 +1,4 @@
+from html import parser
 import os
 import argparse
 import dinosegmentor
@@ -10,7 +11,11 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description='DINOtxt evaluation with MMSeg')
     parser.add_argument('--config', default='')
-    parser.add_argument('--work-dir', default='./work_logs/')
+    parser.add_argument(
+        '--work-dir', 
+        '--workdir', 
+        dest='work_dir',
+        default=os.path.expanduser('~/projects/work_logs'))
     parser.add_argument(
         '--show', action='store_true', help='show prediction results')
     parser.add_argument(
@@ -22,6 +27,12 @@ def parse_args():
         choices=['none', 'pytorch', 'slurm', 'mpi'],
         default='none',
         help='job launcher')
+    parser.add_argument(
+        '--data-root', default=None,
+        help='override test_dataloader.dataset.data_root with an absolute path')
+    parser.add_argument(
+        '--ann-file', default=None,
+        help='override test_dataloader.dataset.ann_file (for example a mini validation list)')
     # When using PyTorch version >= 2.0.0, the `torch.distributed.launch`
     # will pass the `--local-rank` parameter to `tools/train.py` instead
     # of `--local_rank`.
@@ -58,6 +69,14 @@ def main():
     cfg = Config.fromfile(args.config)
     cfg.launcher = args.launcher
     cfg.work_dir = args.work_dir
+    if args.data_root is not None:
+        cfg.test_dataloader.dataset.data_root = args.data_root
+    if args.ann_file is not None:
+        cfg.test_dataloader.dataset.ann_file = args.ann_file
+
+    print('[VIP] config:', args.config)
+    print('[VIP] data_root:', cfg.test_dataloader.dataset.data_root)
+    print('[VIP] ann_file:', cfg.test_dataloader.dataset.ann_file)
 
     # trigger_visualization_hook(cfg, args)
 
