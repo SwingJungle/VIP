@@ -1,4 +1,3 @@
-from html import parser
 import os
 import argparse
 import dinosegmentor
@@ -11,11 +10,15 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description='DINOtxt evaluation with MMSeg')
     parser.add_argument('--config', default='')
+    parser.add_argument('--work-dir', '--workdir', dest='work_dir',
+                        default='./work_logs/')
     parser.add_argument(
-        '--work-dir', 
-        '--workdir', 
-        dest='work_dir',
-        default=os.path.expanduser('~/projects/work_logs'))
+        '--data-root', default=None,
+        help='override test_dataloader.dataset.data_root with an absolute path')
+    parser.add_argument(
+        '--ann-file', default=None,
+        help='override test_dataloader.dataset.ann_file (for example a mini '
+             'validation list)')
     parser.add_argument(
         '--show', action='store_true', help='show prediction results')
     parser.add_argument(
@@ -27,12 +30,6 @@ def parse_args():
         choices=['none', 'pytorch', 'slurm', 'mpi'],
         default='none',
         help='job launcher')
-    parser.add_argument(
-        '--data-root', default=None,
-        help='override test_dataloader.dataset.data_root with an absolute path')
-    parser.add_argument(
-        '--ann-file', default=None,
-        help='override test_dataloader.dataset.ann_file (for example a mini validation list)')
     # When using PyTorch version >= 2.0.0, the `torch.distributed.launch`
     # will pass the `--local-rank` parameter to `tools/train.py` instead
     # of `--local_rank`.
@@ -74,9 +71,10 @@ def main():
     if args.ann_file is not None:
         cfg.test_dataloader.dataset.ann_file = args.ann_file
 
+    dataset_cfg = cfg.test_dataloader.dataset
     print('[VIP] config:', args.config)
-    print('[VIP] data_root:', cfg.test_dataloader.dataset.data_root)
-    print('[VIP] ann_file:', cfg.test_dataloader.dataset.ann_file)
+    print('[VIP] data_root:', dataset_cfg.get('data_root', None))
+    print('[VIP] ann_file:', dataset_cfg.get('ann_file', None))
 
     # trigger_visualization_hook(cfg, args)
 
