@@ -1,3 +1,7 @@
+> **Fork reproduction notes:** [Scope, my code fixes, benchmark results, and engineering findings](./REPRODUCTION.md)
+>
+> This is a personal fork of the official VIP repository. The paper, method, original code, and original README belong to the VIP authors.
+
 <div align="center">
 
 # *<span style="color:#9ad9ff">VIP</span>*: Visual-guided Prompt Evolution for Efficient Dense Vision-Language Inference 
