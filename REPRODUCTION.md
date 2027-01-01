@@ -63,17 +63,19 @@ Environment used for the runs: Python 3.9.10, PyTorch 2.0.0+cu117, torchvision 0
 | VDD | 54.35 | 54.3 | +0.05 |
 | Potsdam | 49.81 | 49.8 | +0.01 |
 | Vaihingen | 46.99 | 47.0 | -0.01 |
-| iSAID | **5.50 — invalid** | 26.1 | — |
+| iSAID (after label fix) | 26.11 | 26.1 | +0.01 |
 
-**Summary.** Eight natural-scene datasets average **52.42 mIoU** versus **52.4** in the paper. Nine of the eleven valid datasets are within **±0.06 mIoU**. The two Pascal Context results differ more (+1.33 and -0.75); I record them as approximate reproductions and have not established the exact cause.
+**Summary.** All twelve benchmark configurations are complete and have valid results. Eight natural-scene datasets average **52.42 mIoU** versus **52.4** in the paper. Ten of the twelve datasets are within **±0.06 mIoU**. The two Pascal Context results differ more (+1.33 and -0.75); I record them as approximate reproductions and have not established the exact cause. The mean absolute difference across all twelve datasets is about **0.197 mIoU**. The four remote-sensing datasets average **44.315 (about 44.32)** versus **44.3** in the paper.
 
-### Why iSAID Is Marked Invalid
+### iSAID Label-Corruption Case and Corrected Result
 
-The iSAID process exited with code 0, but the mIoU was 5.50 and 14 foreground classes had no valid ground-truth statistics. A full scan showed that all 11,644 converted masks contained only pixel values `0` and `1`, whereas the original semantic masks map to the full label range.
+The first iSAID run exited with code 0, but its mIoU was only 5.50 and 14 foreground classes had no valid ground-truth statistics. A full scan showed that all 11,644 converted masks contained only pixel values `0` and `1`, whereas the original semantic masks map to the full label range.
 
 Root cause: the upstream SegEarth-OV iSAID converter saved palette-less Pillow `P`-mode PNGs. With the installed Pillow 11 behavior, non-zero class indices were collapsed to `1` on save/read-back. This is silent label corruption, not a model-quality result.
 
-I rebuilt the annotations from the original iSAID semantic masks, matching the existing image crops, and saved them as single-channel `L`-mode PNGs. Local full-data verification produced 11,644 unique files containing class IDs `0–15` and ignore `255`, with filenames exactly matching the existing image patches. **The corrected iSAID evaluation score was not available when these notes were written, so 5.50 is not reported as a reproduction result.**
+I rebuilt the annotations from the original 458 iSAID semantic masks, matching the existing image crops, and saved them as single-channel `L`-mode PNGs. Local full-data verification produced 11,644 unique files containing class IDs `0–15` and ignore `255`, with filenames exactly matching the existing image patches.
+
+**Corrected result (2027-01-01).** I reran iSAID alone with the rebuilt annotations, completing all **11,644 / 11,644** evaluation patches. The corrected mIoU is **26.11** (paper: **26.1**), with aAcc **86.65** and mAcc **58.52**. All 16 classes have normal statistics after the fix. The initial 5.50 result is therefore invalid and excluded from the final summary; the corrected 26.11 result is the one included in the table above.
 
 ## Engineering Notes
 
@@ -88,13 +90,3 @@ Findings that mattered during reproduction:
 ## Current Artifact Status
 
 This fork currently contains the upstream inference implementation, my minimal code fixes above, and these reproduction notes. Full dataset-conversion utilities, batch-evaluation scripts, and raw experiment logs are **not** included here; they require cleanup and removal of machine-specific paths before public release.
-
----
-
-### Optional Banner for the Existing `README.md`
-
-If you add this file to the fork as `REPRODUCTION.md`, place the following line near the top of the existing README, below the upstream author/attribution block:
-
-```markdown
-> **Fork reproduction notes:** [Scope, my code fixes, benchmark results, and engineering findings](./REPRODUCTION.md)
-```
